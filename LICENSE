@@ -1,0 +1,41 @@
+ChronoLCA — Dual License Notice
+Copyright (c) 2026 El99Link Research and Technologies LTD, Kumasi, Ghana
+Principal Investigator: Dr. Samuel Asumadu Sarkodie (ORCID: 0000-0001-5035-5983)
+
+================================================================================
+1. CORE WEB WORKBENCH & MODELING ENGINE (AGPL-3.0-or-later OR Commercial)
+================================================================================
+The ChronoLCA core web workbench and dynamic LCA modeling engine (located in
+`src/` and associated build files) are dual-licensed:
+
+(a) Open-Source Academic & Copyleft License:
+    GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later).
+    Full license text: https://www.gnu.org/licenses/agpl-3.0.html
+
+    Under AGPL-3.0-or-later, you may freely use, study, modify, and redistribute
+    the software for academic research, teaching, and open-source projects,
+    provided that any modified versions or network-accessible deployments
+    disclose their complete corresponding source code under AGPL-3.0-or-later.
+
+(b) El99Link Commercial Enterprise License:
+    Organizations, consultancies, financial institutions, or SaaS providers
+    wishing to deploy ChronoLCA in proprietary, closed-source, or internal
+    commercial workflows without AGPL-3.0-or-later source-disclosure obligations
+    must obtain a Commercial Enterprise License from El99Link Research and
+    Technologies LTD. See COMMERCIAL-LICENSE.md or contact:
+    asumadusarkodiesamuel@yahoo.com
+
+================================================================================
+2. STANDALONE STATISTICAL & ECONOMETRIC PACKAGES (Apache-2.0)
+================================================================================
+Standalone statistical and econometric packages under `packages/chronolca-py/`
+are licensed under the Apache License, Version 2.0 (`Apache-2.0`), maximizing
+open-core academic adoption while reserving El99Link trademarks and patents.
+
+================================================================================
+3. HARMONIZED DATASETS & BENCHMARK INDICES (CC BY-NC 4.0)
+================================================================================
+Harmonized benchmark parameter tables, IAM trajectory profiles, and historical
+backcast datasets embedded in ChronoLCA are licensed under Creative Commons
+Attribution-NonCommercial 4.0 International (`CC BY-NC 4.0`). Commercial data
+licensing is available from El99Link Research and Technologies LTD.

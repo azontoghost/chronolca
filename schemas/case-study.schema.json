@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://el99link.org/schemas/chronolca/case-study.schema.json",
+  "title": "ChronoLCA Community Case Study",
+  "description": "Schema for contributing peer-reviewed dynamic consequential LCA case studies to ChronoLCA.",
+  "type": "object",
+  "required": [
+    "id",
+    "short_title",
+    "title",
+    "subtitle",
+    "functional_unit_name",
+    "functional_unit_label",
+    "impact_unit",
+    "baseline_static_impact",
+    "intervention_direct_impact",
+    "mrio_background_impact",
+    "default_processes",
+    "regions"
+  ],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "short_title": { "type": "string", "minLength": 4 },
+    "title": { "type": "string", "minLength": 8 },
+    "subtitle": { "type": "string" },
+    "functional_unit_name": { "type": "string" },
+    "functional_unit_label": { "type": "string" },
+    "impact_unit": { "type": "string" },
+    "baseline_static_impact": { "type": "number", "minimum": 0 },
+    "intervention_direct_impact": { "type": "number", "minimum": 0 },
+    "mrio_background_impact": { "type": "number", "minimum": 0 },
+    "methane_share": { "type": "number", "minimum": 0, "maximum": 1 },
+    "default_circular_recovery": { "type": "number", "minimum": 0, "maximum": 1 },
+    "default_processes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "stage", "region_code", "mass_in_kg", "mass_out_kg", "direct_co2e", "mrio_sector_code"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "stage": { "enum": ["upstream", "core", "eol"] },
+          "region_code": { "type": "string" },
+          "mass_in_kg": { "type": "number", "minimum": 0 },
+          "mass_out_kg": { "type": "number", "minimum": 0 },
+          "direct_co2e": { "type": "number" },
+          "mrio_sector_code": { "type": "string" }
+        }
+      }
+    },
+    "regions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["region_code", "region_name", "baseline_load_ratio", "threshold_ratio", "share_of_supply_chain"],
+        "properties": {
+          "region_code": { "type": "string" },
+          "region_name": { "type": "string" },
+          "baseline_load_ratio": { "type": "number", "minimum": 0 },
+          "threshold_ratio": { "type": "number", "minimum": 0.1 },
+          "share_of_supply_chain": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      }
+    }
+  }
+}

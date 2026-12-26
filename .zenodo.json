@@ -1,0 +1,24 @@
+{
+  "title": "ChronoLCA: Causal, Inverse-Design, Exergetic and Spatio-Temporal Dynamic Life Cycle Assessment",
+  "version": "1.0.0",
+  "upload_type": "software",
+  "license": "AGPL-3.0-or-later",
+  "access_right": "open",
+  "creators": [
+    {
+      "name": "Sarkodie, Samuel Asumadu",
+      "affiliation": "El99Link Research and Technologies LTD, Kumasi, Ghana",
+      "orcid": "0000-0001-5035-5983"
+    }
+  ],
+  "keywords": [
+    "Life Cycle Assessment",
+    "Consequential LCA",
+    "Dynamic LCA",
+    "Econometrics",
+    "Planetary Boundaries",
+    "Exergy",
+    "Industrial Ecology"
+  ],
+  "description": "Reproducible web workbench and open-core Python package for causal consequential and spatio-temporal dynamic life cycle assessment (CC-STD-LCA)."
+}

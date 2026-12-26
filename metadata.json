@@ -1,0 +1,8 @@
+{
+  "name": "ChronoLCA — Causal Consequential & Spatio-Temporal Dynamic LCA",
+  "description": "Polyglot Life Cycle Assessment research workbench integrating econometrically identified consequential elasticities, spatio-temporal dynamic characterization with non-linear ecological thresholds, and hierarchical epistemic/aleatory uncertainty synthesis across Python, Stata, and R.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

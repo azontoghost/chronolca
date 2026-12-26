@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ChronoLCA — Causal Consequential &amp; Spatio-Temporal Dynamic LCA</title>
+    <meta
+      name="description"
+      content="Polyglot Life Cycle Assessment research workbench integrating econometrically identified consequential elasticities, spatio-temporal dynamic characterization with non-linear ecological thresholds, and hierarchical epistemic/aleatory uncertainty synthesis across Python, Stata, and R."
+    />
+    <meta property="og:title" content="ChronoLCA — Causal Consequential & Spatio-Temporal Dynamic LCA" />
+    <meta
+      property="og:description"
+      content="Interactive CC-STD-LCA workbench and reproducible Python, Stata, and R pipeline over Apache Parquet contracts."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/og-card.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="/og-card.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('chronolca_theme');
+          if (saved === 'light') {
+            document.documentElement.classList.remove('dark');
+          } else {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+        var isBrowserExtensionError = function (msg, source, stack) {
+          var src = String(source || '');
+          var stk = String(stack || '');
+          var m = String(msg || '');
+          if (
+            src.indexOf('chrome-extension://') === 0 ||
+            src.indexOf('moz-extension://') === 0 ||
+            src.indexOf('safari-extension://') === 0
+          ) {
+            return true;
+          }
+          if (
+            stk.indexOf('chrome-extension://') !== -1 ||
+            stk.indexOf('moz-extension://') !== -1
+          ) {
+            return true;
+          }
+          return m.indexOf('Failed to connect to MetaMask') !== -1;
+        };
+        window.addEventListener(
+          'unhandledrejection',
+          function (event) {
+            var reason = event && event.reason;
+            var msg = reason && typeof reason === 'object' ? reason.message : reason;
+            var stack = reason && typeof reason === 'object' ? reason.stack : '';
+            if (isBrowserExtensionError(msg, '', stack)) {
+              event.preventDefault();
+              event.stopImmediatePropagation();
+            }
+          },
+          true
+        );
+        window.addEventListener(
+          'error',
+          function (event) {
+            var stack = event && event.error ? event.error.stack : '';
+            if (isBrowserExtensionError(event && event.message, event && event.filename, stack)) {
+              event.preventDefault();
+              event.stopImmediatePropagation();
+            }
+          },
+          true
+        );
+      })();
+    </script>
+  </head>
+  <body class="bg-[#e8e3dc] text-[#171717] dark:bg-[#0f0f0f] dark:text-[#f4f3ef] antialiased selection:bg-[#dc2626]/20 selection:text-[#991b1b] dark:selection:text-[#fecaca]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
