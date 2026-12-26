@@ -5,16 +5,16 @@
  * Principal Investigator: Dr. Samuel Asumadu Sarkodie (ORCID: 0000-0001-5035-5983)
  */
 
-import { useEffect, useMemo, useState } from 'react';
-import { Loader2, Moon, Pin, Redo2, Sun, Undo2 } from 'lucide-react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { Command, Loader2, Moon, Pin, Redo2, Sparkles, Sun, Undo2 } from 'lucide-react';
 import {
   ActiveWorkspaceTab,
   CaseStudyId,
   CustomIvEstimate,
   EconometricModelId,
   ForegroundProcessNode,
+  IamScenarioId,
   RunConfig,
-  SimulationResults,
 } from './types/lca';
 import { CASE_STUDIES, createDefaultRunConfig } from './engine/caseStudies';
 import { useChronoWorker } from './hooks/useChronoWorker';
@@ -23,17 +23,33 @@ import { buildShareableUrl, decodeStateFromSearchParams } from './utils/urlState
 import { PolicyNarrativePreset } from './data/policyPresets';
 import { TopBar } from './components/TopBar';
 import { QuickstartBanner } from './components/QuickstartBanner';
-import { ScenarioDiffBar } from './components/ScenarioDiffBar';
+import { PinnedScenarioSlot, ScenarioMatrixBar } from './components/ScenarioMatrixBar';
+import { DecisionFlipDebugger } from './components/DecisionFlipDebugger';
 import { SimulationView } from './components/SimulationView';
-import { ValidationBackcastView } from './components/ValidationBackcastView';
-import { FrontierLabView } from './components/FrontierLabView';
-import { HybridGraphView } from './components/HybridGraphView';
-import { EconometricsView } from './components/EconometricsView';
-import { UncertaintyView } from './components/UncertaintyView';
-import { PipelineView } from './components/PipelineView';
 import { ExportModal } from './components/ExportModal';
 import { CiteModal } from './components/CiteModal';
 import { InsightCardModal } from './components/InsightCardModal';
+import { CommandPaletteModal } from './components/CommandPaletteModal';
+import { BenchmarkWizardModal } from './components/BenchmarkWizardModal';
+
+const ValidationBackcastView = lazy(() =>
+  import('./components/ValidationBackcastView').then((m) => ({ default: m.ValidationBackcastView }))
+);
+const FrontierLabView = lazy(() =>
+  import('./components/FrontierLabView').then((m) => ({ default: m.FrontierLabView }))
+);
+const HybridGraphView = lazy(() =>
+  import('./components/HybridGraphView').then((m) => ({ default: m.HybridGraphView }))
+);
+const EconometricsView = lazy(() =>
+  import('./components/EconometricsView').then((m) => ({ default: m.EconometricsView }))
+);
+const UncertaintyView = lazy(() =>
+  import('./components/UncertaintyView').then((m) => ({ default: m.UncertaintyView }))
+);
+const PipelineView = lazy(() =>
+  import('./components/PipelineView').then((m) => ({ default: m.PipelineView }))
+);
 
 export type ThemeMode = 'dark' | 'light';
 
@@ -85,6 +101,11 @@ export default function App() {
   const [isExportOpen, setIsExportOpen] = useState(false);
   const [isCiteOpen, setIsCiteOpen] = useState(false);
   const [isInsightOpen, setIsInsightOpen] = useState(false);
+  const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+  const [isWizardOpen, setIsWizardOpen] = useState(false);
+  const [frontierInitialMode, setFrontierInitialMode] = useState<'inverse_design' | undefined>(
+    undefined
+  );
   const [showQuickstart, setShowQuickstart] = useState<boolean>(() => {
     try {
       return localStorage.getItem('chronolca_hide_quickstart') !== '1';
@@ -92,10 +113,7 @@ export default function App() {
       return true;
     }
   });
-  const [pinnedBaseline, setPinnedBaseline] = useState<{
-    label: string;
-    results: SimulationResults;
-  } | null>(null);
+  const [pinnedScenarios, setPinnedScenarios] = useState<PinnedScenarioSlot[]>([]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -113,6 +131,12 @@ export default function App() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsPaletteOpen((v) => !v);
+        return;
+      }
+
       const target = e.target as HTMLElement | null;
       const isInput =
         target?.tagName === 'INPUT' ||
@@ -241,6 +265,35 @@ export default function App() {
     }));
   };
 
+  const handleSubmitWizard = (payload: {
+    processes: ForegroundProcessNode[];
+    circularRecovery: number;
+    iamScenario: IamScenarioId;
+  }) => {
+    setConfig((prev) => ({
+      ...prev,
+      iam_scenario: payload.iamScenario,
+      custom_processes: payload.processes,
+      consequential: {
+        ...prev.consequential,
+        circular_recovery_rate: payload.circularRecovery,
+      },
+    }));
+    setActiveTab('simulation');
+    setSimulationSubTab('prospective');
+  };
+
+  const handlePinScenario = () => {
+    const cs = CASE_STUDIES[config.case_study_id];
+    const nextSlot: PinnedScenarioSlot = {
+      id: `pin_${Date.now()}`,
+      label: `${cs.short_title} (${config.iam_scenario})`,
+      unit: cs.impact_unit,
+      results,
+    };
+    setPinnedScenarios((prev) => [nextSlot, ...prev].slice(0, 2));
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-[#e8e3dc] text-[#171717] dark:bg-[#0f0f0f] dark:text-[#f4f3ef] transition-colors">
       {!isEmbed && (
@@ -327,6 +380,25 @@ export default function App() {
               </span>
             )}
 
+            <button
+              type="button"
+              onClick={() => setIsWizardOpen(true)}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded border border-[#c9c1b5] dark:border-[#2c2c2c] hover:bg-[#ded8ce] dark:hover:bg-[#222222] transition-colors"
+            >
+              <Sparkles className="w-3 h-3 text-[#9a7332]" />
+              <span className="hidden sm:inline">Benchmark Product</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsPaletteOpen(true)}
+              title="Open Command Palette (Ctrl+K)"
+              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-mono rounded border border-[#c9c1b5] dark:border-[#2c2c2c] hover:bg-[#ded8ce] dark:hover:bg-[#222222] transition-colors"
+            >
+              <Command className="w-3 h-3" />
+              <span className="hidden lg:inline">Ctrl+K</span>
+            </button>
+
             <div className="flex items-center gap-1">
               <button
                 type="button"
@@ -352,17 +424,12 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() =>
-                setPinnedBaseline({
-                  label: `${CASE_STUDIES[config.case_study_id].short_title} (${config.iam_scenario})`,
-                  results,
-                })
-              }
-              title="Pin current scenario as baseline for side-by-side comparison"
+              onClick={handlePinScenario}
+              title="Pin scenario to comparison matrix (up to 3 scenarios)"
               className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded border border-[#c9c1b5] dark:border-[#2c2c2c] hover:bg-[#ded8ce] dark:hover:bg-[#222222] transition-colors"
             >
               <Pin className="w-3 h-3 text-[#b91c1c] dark:text-[#ef4444]" />
-              <span>Pin Baseline</span>
+              <span>Pin ({pinnedScenarios.length}/2)</span>
             </button>
 
             <div
@@ -415,66 +482,83 @@ export default function App() {
         />
       )}
 
-      {pinnedBaseline && (
-        <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 pt-3">
-          <ScenarioDiffBar
-            baselineLabel={pinnedBaseline.label}
-            baseline={pinnedBaseline.results}
-            current={results}
-            unit={CASE_STUDIES[config.case_study_id].impact_unit}
-            onClearBaseline={() => setPinnedBaseline(null)}
-          />
-        </div>
+      {!isEmbed && (
+        <DecisionFlipDebugger
+          results={results}
+          onOpenInverseOptimizer={() => {
+            setFrontierInitialMode('inverse_design');
+            setActiveTab('frontier_lab');
+          }}
+        />
       )}
 
+      <ScenarioMatrixBar
+        pinned={pinnedScenarios}
+        currentLabel={`${CASE_STUDIES[config.case_study_id].short_title} (${config.iam_scenario})`}
+        currentUnit={CASE_STUDIES[config.case_study_id].impact_unit}
+        current={results}
+        onRemovePinned={(id) => setPinnedScenarios((prev) => prev.filter((p) => p.id !== id))}
+        onClearAll={() => setPinnedScenarios([])}
+      />
+
       <main className="flex-1">
-        {activeTab === 'simulation' &&
-          (simulationSubTab === 'prospective' ? (
-            <SimulationView
+        <Suspense
+          fallback={
+            <div className="max-w-[1440px] mx-auto px-6 py-12 flex items-center gap-2 text-xs font-mono text-[#66615a]">
+              <Loader2 className="w-4 h-4 animate-spin" />
+              Loading ChronoLCA module…
+            </div>
+          }
+        >
+          {activeTab === 'simulation' &&
+            (simulationSubTab === 'prospective' ? (
+              <SimulationView
+                config={config}
+                results={results}
+                onUpdateConfig={setConfig}
+                onChangeCaseStudy={handleChangeCaseStudy}
+                onResetPreset={handleResetPreset}
+              />
+            ) : (
+              <ValidationBackcastView config={config} results={results} />
+            ))}
+
+          {activeTab === 'frontier_lab' && (
+            <FrontierLabView
               config={config}
               results={results}
-              onUpdateConfig={setConfig}
-              onChangeCaseStudy={handleChangeCaseStudy}
-              onResetPreset={handleResetPreset}
+              initialMode={frontierInitialMode}
+              onApplyInversePatch={handleApplyInversePatch}
             />
-          ) : (
-            <ValidationBackcastView config={config} results={results} />
-          ))}
+          )}
 
-        {activeTab === 'frontier_lab' && (
-          <FrontierLabView
-            config={config}
-            results={results}
-            onApplyInversePatch={handleApplyInversePatch}
-          />
-        )}
-
-        {activeTab === 'hybrid_graph' && (
-          <HybridGraphView
-            config={config}
-            results={results}
-            onToggleDeduplicate={handleToggleDeduplicate}
-            onUpdateProcesses={handleUpdateProcesses}
-          />
-        )}
-
-        {activeTab === 'causal_risk' &&
-          (causalSubTab === 'econometrics' ? (
-            <EconometricsView
+          {activeTab === 'hybrid_graph' && (
+            <HybridGraphView
               config={config}
               results={results}
-              onSelectModel={handleSelectEconometricModel}
-              onApplyCustomIv={handleApplyCustomIv}
+              onToggleDeduplicate={handleToggleDeduplicate}
+              onUpdateProcesses={handleUpdateProcesses}
             />
-          ) : (
-            <UncertaintyView
-              config={config}
-              results={results}
-              onUpdateCorrelation={handleUpdateCorrelation}
-            />
-          ))}
+          )}
 
-        {activeTab === 'pipeline' && <PipelineView config={config} results={results} />}
+          {activeTab === 'causal_risk' &&
+            (causalSubTab === 'econometrics' ? (
+              <EconometricsView
+                config={config}
+                results={results}
+                onSelectModel={handleSelectEconometricModel}
+                onApplyCustomIv={handleApplyCustomIv}
+              />
+            ) : (
+              <UncertaintyView
+                config={config}
+                results={results}
+                onUpdateCorrelation={handleUpdateCorrelation}
+              />
+            ))}
+
+          {activeTab === 'pipeline' && <PipelineView config={config} results={results} />}
+        </Suspense>
       </main>
 
       {!isEmbed && (
@@ -548,6 +632,23 @@ export default function App() {
         activeTab={activeTab}
         simulationSubTab={simulationSubTab}
         causalSubTab={causalSubTab}
+      />
+
+      <CommandPaletteModal
+        isOpen={isPaletteOpen}
+        onClose={() => setIsPaletteOpen(false)}
+        onSelectCaseStudy={handleChangeCaseStudy}
+        onSelectTab={setActiveTab}
+        onApplyPreset={handleApplyPolicyPreset}
+        onOpenExport={() => setIsExportOpen(true)}
+        onOpenWizard={() => setIsWizardOpen(true)}
+        onOpenCite={() => setIsCiteOpen(true)}
+      />
+
+      <BenchmarkWizardModal
+        isOpen={isWizardOpen}
+        onClose={() => setIsWizardOpen(false)}
+        onSubmitCustomProduct={handleSubmitWizard}
       />
     </div>
   );

@@ -85,6 +85,28 @@ export function decodeStateFromSearchParams(search: string): {
   nav: Partial<UrlNavState>;
 } {
   const params = new URLSearchParams(search);
+  const fig = params.get('figure');
+  const figureMap: Record<string, { caseId: CaseStudyId; tab: ActiveWorkspaceTab; sub?: 'prospective' | 'backcast' | 'econometrics' | 'uncertainty' }> = {
+    fig1: { caseId: 'battery_recycling', tab: 'simulation', sub: 'prospective' },
+    fig2: { caseId: 'battery_recycling', tab: 'causal_risk', sub: 'uncertainty' },
+    fig3: { caseId: 'h2_dri_steel', tab: 'frontier_lab' },
+    fig4: { caseId: 'battery_recycling', tab: 'simulation', sub: 'backcast' },
+    fig5: { caseId: 'ai_datacenter_compute', tab: 'simulation', sub: 'prospective' },
+    fig6: { caseId: 'h2_dri_steel', tab: 'frontier_lab' },
+  };
+  if (fig && figureMap[fig]) {
+    const mapped = figureMap[fig];
+    return {
+      config: createDefaultRunConfig(mapped.caseId),
+      nav: {
+        activeTab: mapped.tab,
+        simulationSubTab: mapped.sub === 'backcast' ? 'backcast' : 'prospective',
+        causalSubTab: mapped.sub === 'uncertainty' ? 'uncertainty' : 'econometrics',
+        embed: params.get('embed') === 'true',
+      },
+    };
+  }
+
   const rawCase = params.get('case') as CaseStudyId | null;
   const hasAny = Array.from(params.keys()).length > 0;
   if (!hasAny) return { config: null, nav: {} };

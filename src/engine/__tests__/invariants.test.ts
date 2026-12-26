@@ -12,6 +12,12 @@ import { decodeStateFromSearchParams, encodeStateToSearchParams } from '../../ut
 import { solveOperationalDispatch } from '../frontierEngine';
 import { GRID_TELEMETRY_PRESETS, parseHourlyGridCsv } from '../gridTelemetryConnector';
 import { parseUploadedLciProcesses } from '../interopExporters';
+import {
+  solveBottleneckCascade,
+  solveCbamPolicyGame,
+  solveEcologicalHysteresis,
+  solveSyntheticControlConformal,
+} from '../novelModels';
 
 describe('ChronoLCA Scientific & Engineering Invariants', () => {
   it('enforces deterministic reproducibility and MRIO de-duplication invariants', () => {
@@ -129,5 +135,39 @@ describe('ChronoLCA Scientific & Engineering Invariants', () => {
     expect(procs).toHaveLength(1);
     expect(procs[0].name).toBe('Electrolyzer Stack');
     expect(procs[0].region_code).toBe('DEU');
+  });
+
+  it('solves all 4 novel mathematical models and ?figure= journal companion routing', () => {
+    const cfg = createDefaultRunConfig('battery_recycling');
+    const res = runCCSTDLCA(cfg);
+
+    const cascade = solveBottleneckCascade(cfg, res, {
+      demand_growth_pct: 16,
+      max_ramp_rate_pct: 11,
+      lead_time_years: 4,
+    });
+    expect(cascade.peak_spillover_pct).toBeGreaterThan(0);
+    expect(cascade.cumulative_transition_penalty).toBeGreaterThan(0);
+
+    const hyst = solveEcologicalHysteresis(cfg, res, {
+      shock_volatility: 0.12,
+      restoration_effort: 0.18,
+    });
+    expect(hyst.hysteresis_recovery_gap).toBe(0.28);
+    expect(hyst.irreversible_collapse_prob_pct).toBeGreaterThanOrEqual(0);
+
+    const cbam = solveCbamPolicyGame(cfg, res, {
+      cbam_tariff_usd_t: 85,
+      domestic_subsidy_pct: 25,
+      incumbent_retaliation: 0.55,
+    });
+    expect(cbam.minimum_anti_leakage_tariff_usd_t).toBeLessThanOrEqual(180);
+
+    const conf = solveSyntheticControlConformal(BACKCAST_EXPERIMENTS.nmc_battery_2015_2024.records, 0.1);
+    expect(conf.empirical_coverage_pct).toBeGreaterThanOrEqual(70);
+
+    const fig5 = decodeStateFromSearchParams('?figure=fig5');
+    expect(fig5.config?.case_study_id).toBe('ai_datacenter_compute');
+    expect(fig5.nav.activeTab).toBe('simulation');
   });
 });

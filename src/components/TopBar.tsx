@@ -61,7 +61,7 @@ export function TopBar({
           </button>
         </div>
 
-        <nav aria-label="Primary workspace navigation" className="hidden md:flex items-center gap-5 overflow-x-auto">
+        <nav aria-label="Primary workspace navigation" className="hidden md:flex items-center gap-3 lg:gap-5 overflow-x-auto">
           {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;
             return (
@@ -104,10 +104,11 @@ export function TopBar({
             type="button"
             onClick={onOpenInsightCard}
             title="Generate shareable 1200x630 finding card"
-            className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded border border-[#c9c1b5] dark:border-[#2e2e2e] text-[#171717] dark:text-[#f4f3ef] hover:bg-[#ded8ce] dark:hover:bg-[#222222] transition-colors"
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded border border-[#c9c1b5] dark:border-[#2e2e2e] text-[#171717] dark:text-[#f4f3ef] hover:bg-[#ded8ce] dark:hover:bg-[#222222] transition-colors"
           >
             <Sparkles className="w-3.5 h-3.5 text-[#b91c1c] dark:text-[#ef4444]" />
-            <span>Insight Card</span>
+            <span className="hidden lg:inline">Insight Card</span>
+            <span className="lg:hidden">Card</span>
           </button>
 
           <button

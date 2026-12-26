@@ -14,17 +14,26 @@ import {
   solveRegimeShift,
   solveSpatialEquity,
 } from '../engine/frontierEngine';
+import {
+  solveBottleneckCascade,
+  solveCbamPolicyGame,
+  solveEcologicalHysteresis,
+  solveSyntheticControlConformal,
+} from '../engine/novelModels';
+import { BACKCAST_EXPERIMENTS } from '../engine/backcastEngine';
 
 export type FrontierMode =
   | 'inverse_design'
   | 'regime_shifts'
   | 'exergy_floors'
   | 'spatial_equity'
-  | 'live_dispatch';
+  | 'live_dispatch'
+  | 'novel_models';
 
 interface FrontierLabViewProps {
   config: RunConfig;
   results: SimulationResults;
+  initialMode?: FrontierMode;
   onApplyInversePatch: (patch: {
     circular_recovery_rate: number;
     local_capacity_stress_multiplier: number;
@@ -38,16 +47,22 @@ const FRONTIER_TABS: Array<{ id: FrontierMode; label: string }> = [
   { id: 'exergy_floors', label: '03. Exergy Floors' },
   { id: 'spatial_equity', label: '04. Spatial Equity' },
   { id: 'live_dispatch', label: '05. Live Dispatch' },
+  { id: 'novel_models', label: '06. Novel Models' },
 ];
 
 export function FrontierLabView({
   config,
   results,
+  initialMode,
   onApplyInversePatch,
 }: FrontierLabViewProps) {
   const cs = CASE_STUDIES[config.case_study_id];
-  const [mode, setMode] = useState<FrontierMode>('inverse_design');
+  const [mode, setMode] = useState<FrontierMode>(initialMode ?? 'inverse_design');
   const [appliedBanner, setAppliedBanner] = useState(false);
+
+  useEffect(() => {
+    if (initialMode) setMode(initialMode);
+  }, [initialMode]);
 
   // 1. Inverse Design Constraints (auto-rescaled when switching case studies)
   const [targetCo2, setTargetCo2] = useState<number>(() =>
@@ -78,6 +93,15 @@ export function FrontierLabView({
   const [gridFeedLabel, setGridFeedLabel] = useState<string>('Synthetic IAM Duck-Curve');
   const [isFetchingGrid, setIsFetchingGrid] = useState<boolean>(false);
   const gridCsvRef = useRef<HTMLInputElement | null>(null);
+
+  // 6. Novel Models Parameters
+  const [demandGrowthPct, setDemandGrowthPct] = useState<number>(16);
+  const [maxRampRatePct, setMaxRampRatePct] = useState<number>(11);
+  const [leadTimeYears, setLeadTimeYears] = useState<number>(4);
+  const [shockVolatility, setShockVolatility] = useState<number>(0.12);
+  const [restorationEffort, setRestorationEffort] = useState<number>(0.18);
+  const [cbamTariff, setCbamTariff] = useState<number>(85);
+  const [domesticSubsidy, setDomesticSubsidy] = useState<number>(25);
 
   // Run all 5 frontier mathematical solvers reactively
   const inverseRes = useMemo(
@@ -115,6 +139,40 @@ export function FrontierLabView({
         custom_hourly_co2: customHourlyCo2,
       }),
     [config, loadFlexibilityPct, waterWeight, customHourlyCo2]
+  );
+
+  const cascadeRes = useMemo(
+    () =>
+      solveBottleneckCascade(config, results, {
+        demand_growth_pct: demandGrowthPct,
+        max_ramp_rate_pct: maxRampRatePct,
+        lead_time_years: leadTimeYears,
+      }),
+    [config, results, demandGrowthPct, maxRampRatePct, leadTimeYears]
+  );
+
+  const hysteresisRes = useMemo(
+    () =>
+      solveEcologicalHysteresis(config, results, {
+        shock_volatility: shockVolatility,
+        restoration_effort: restorationEffort,
+      }),
+    [config, results, shockVolatility, restorationEffort]
+  );
+
+  const cbamRes = useMemo(
+    () =>
+      solveCbamPolicyGame(config, results, {
+        cbam_tariff_usd_t: cbamTariff,
+        domestic_subsidy_pct: domesticSubsidy,
+        incumbent_retaliation: incumbentRetaliation,
+      }),
+    [config, results, cbamTariff, domesticSubsidy, incumbentRetaliation]
+  );
+
+  const conformalRes = useMemo(
+    () => solveSyntheticControlConformal(BACKCAST_EXPERIMENTS.nmc_battery_2015_2024.records, 0.1),
+    []
   );
 
   const handleFetchUkGrid = async () => {
@@ -1142,7 +1200,8 @@ export function FrontierLabView({
               <div className="text-xs text-[#66615a] dark:text-[#8a857e]">Peak Watershed Stress Avoided</div>
               <div className="mt-1.5 flex items-baseline">
                 <span className="text-2xl font-mono font-semibold tabular-nums text-[#b91c1c] dark:text-[#ef4444]">
-                  -{dispatchRes.peak_water_avoidance_pct.toFixed(1)}%
+                  {dispatchRes.peak_water_avoidance_pct >= 0 ? '-' : '+'}
+                  {Math.abs(dispatchRes.peak_water_avoidance_pct).toFixed(1)}%
                 </span>
                 <span className="text-xs font-mono text-[#7d776f] dark:text-[#78726a] ml-1.5">diurnal peak</span>
               </div>
@@ -1384,6 +1443,175 @@ export function FrontierLabView({
               );
             })()}
           </section>
+        </div>
+      )}
+
+      {/* =================================================================== */}
+      {/* MODE 6: FOUR NOVEL MODELS (CASCADE, HYSTERESIS, CBAM, CONFORMAL)    */}
+      {/* =================================================================== */}
+      {mode === 'novel_models' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="bg-[#f5f1ea] dark:bg-[#171717] border border-[#c9c1b5] dark:border-[#2a2a2a] rounded p-4">
+              <div className="text-xs text-[#66615a] dark:text-[#8a857e]">Peak Bottleneck Spillover</div>
+              <div className="mt-1 text-2xl font-mono font-semibold tabular-nums text-[#b91c1c] dark:text-[#ef4444]">
+                {cascadeRes.peak_spillover_pct.toFixed(1)}%
+              </div>
+              <div className="mt-1 text-xs text-[#66615a] dark:text-[#8a857e]">
+                Peak year {cascadeRes.peak_spillover_year} · Penalty +{cascadeRes.cumulative_transition_penalty.toFixed(1)}
+              </div>
+            </div>
+            <div className="bg-[#f5f1ea] dark:bg-[#171717] border border-[#c9c1b5] dark:border-[#2a2a2a] rounded p-4">
+              <div className="text-xs text-[#66615a] dark:text-[#8a857e]">Irreversible Collapse Risk</div>
+              <div className="mt-1 text-2xl font-mono font-semibold tabular-nums text-[#171717] dark:text-[#f4f3ef]">
+                {hysteresisRes.irreversible_collapse_prob_pct.toFixed(1)}%
+              </div>
+              <div className="mt-1 text-xs text-[#66615a] dark:text-[#8a857e]">
+                Recovery gap ΔL = {hysteresisRes.hysteresis_recovery_gap.toFixed(2)} · {hysteresisRes.tipped_basins_2050} tipped
+              </div>
+            </div>
+            <div className="bg-[#f5f1ea] dark:bg-[#171717] border border-[#c9c1b5] dark:border-[#2a2a2a] rounded p-4">
+              <div className="text-xs text-[#66615a] dark:text-[#8a857e]">CBAM Net Global Leakage</div>
+              <div className="mt-1 text-2xl font-mono font-semibold tabular-nums text-[#171717] dark:text-[#f4f3ef]">
+                {cbamRes.net_global_leakage_pct.toFixed(1)}%
+              </div>
+              <div className="mt-1 text-xs text-[#9a7332] font-medium">
+                {cbamRes.corridor_status} (Min ${cbamRes.minimum_anti_leakage_tariff_usd_t}/t)
+              </div>
+            </div>
+            <div className="bg-[#f5f1ea] dark:bg-[#171717] border border-[#c9c1b5] dark:border-[#2a2a2a] rounded p-4">
+              <div className="text-xs text-[#66615a] dark:text-[#8a857e]">Conformal 90% Coverage</div>
+              <div className="mt-1 text-2xl font-mono font-semibold tabular-nums text-emerald-800 dark:text-emerald-400">
+                {conformalRes.empirical_coverage_pct.toFixed(1)}%
+              </div>
+              <div className="mt-1 text-xs text-[#66615a] dark:text-[#8a857e]">
+                Pre-RMSPE {conformalRes.pre_treatment_rmspe} · Width ±{conformalRes.conformal_quantile_q}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-4 bg-[#f5f1ea] dark:bg-[#171717] border border-[#c9c1b5] dark:border-[#2a2a2a] rounded p-5 space-y-3.5">
+              <h2 className="text-sm font-semibold text-[#171717] dark:text-[#f4f3ef]">
+                Novel Model Parameters
+              </h2>
+              <div>
+                <div className="flex justify-between text-xs mb-1">
+                  <label htmlFor="nm-growth">Transition Demand Growth</label>
+                  <span className="font-mono tabular-nums">{demandGrowthPct}%/yr</span>
+                </div>
+                <input id="nm-growth" type="range" min={4} max={30} step={1} value={demandGrowthPct} onChange={(e) => setDemandGrowthPct(parseInt(e.target.value, 10))} className="lab-slider" />
+              </div>
+              <div>
+                <div className="flex justify-between text-xs mb-1">
+                  <label htmlFor="nm-ramp">Max Clean Capacity Ramp</label>
+                  <span className="font-mono tabular-nums">{maxRampRatePct}%/yr</span>
+                </div>
+                <input id="nm-ramp" type="range" min={5} max={25} step={1} value={maxRampRatePct} onChange={(e) => setMaxRampRatePct(parseInt(e.target.value, 10))} className="lab-slider" />
+              </div>
+              <div>
+                <div className="flex justify-between text-xs mb-1">
+                  <label htmlFor="nm-tau">Construction Lead Time (τ)</label>
+                  <span className="font-mono tabular-nums">{leadTimeYears} yr</span>
+                </div>
+                <input id="nm-tau" type="range" min={1} max={7} step={1} value={leadTimeYears} onChange={(e) => setLeadTimeYears(parseInt(e.target.value, 10))} className="lab-slider" />
+              </div>
+              <div>
+                <div className="flex justify-between text-xs mb-1">
+                  <label htmlFor="nm-vol">Climate Shock Volatility (σ)</label>
+                  <span className="font-mono tabular-nums">{(shockVolatility * 100).toFixed(0)}%</span>
+                </div>
+                <input id="nm-vol" type="range" min={0.02} max={0.25} step={0.01} value={shockVolatility} onChange={(e) => setShockVolatility(parseFloat(e.target.value))} className="lab-slider" />
+              </div>
+              <div>
+                <div className="flex justify-between text-xs mb-1">
+                  <label htmlFor="nm-rest">Basin Restoration Relief</label>
+                  <span className="font-mono tabular-nums">{(restorationEffort * 100).toFixed(0)}%</span>
+                </div>
+                <input id="nm-rest" type="range" min={0} max={0.4} step={0.02} value={restorationEffort} onChange={(e) => setRestorationEffort(parseFloat(e.target.value))} className="lab-slider" />
+              </div>
+              <div>
+                <div className="flex justify-between text-xs mb-1">
+                  <label htmlFor="nm-cbam">EU CBAM Border Tariff</label>
+                  <span className="font-mono tabular-nums">${cbamTariff}/t</span>
+                </div>
+                <input id="nm-cbam" type="range" min={0} max={180} step={5} value={cbamTariff} onChange={(e) => setCbamTariff(parseInt(e.target.value, 10))} className="lab-slider" />
+              </div>
+              <div>
+                <div className="flex justify-between text-xs mb-1">
+                  <label htmlFor="nm-sub">Domestic Clean Subsidy (IRA)</label>
+                  <span className="font-mono tabular-nums">{domesticSubsidy}%</span>
+                </div>
+                <input id="nm-sub" type="range" min={0} max={50} step={5} value={domesticSubsidy} onChange={(e) => setDomesticSubsidy(parseInt(e.target.value, 10))} className="lab-slider" />
+              </div>
+            </div>
+
+            <div className="lg:col-span-8 space-y-6">
+              {/* Bottleneck Cascade SVG */}
+              <section className="bg-white text-[#0f172a] border border-[#d6d3cb] rounded p-5">
+                <h3 className="font-serif text-base font-bold">
+                  Supply-Chain Bottleneck Cascade &amp; Transition Spillover (2025–2040)
+                </h3>
+                <p className="text-xs text-[#475569] mt-0.5 mb-3">
+                  When demand outpaces lagged capacity (τ={leadTimeYears} yr, ramp ≤{maxRampRatePct}%/yr), shortfall spills onto dirty fallback suppliers.
+                </p>
+                {(() => {
+                  const cw = 680, ch = 210, p = { t: 16, r: 20, b: 28, l: 48 };
+                  const iw = cw - p.l - p.r, ih = ch - p.t - p.b;
+                  const maxD = Math.max(...cascadeRes.series.map((s) => s.demand_index), 120);
+                  const sx = (i: number) => p.l + (i / (cascadeRes.series.length - 1)) * iw;
+                  const sy = (v: number) => p.t + ih - (v / maxD) * ih;
+                  const dPath = cascadeRes.series.map((s, i) => `${i === 0 ? 'M' : 'L'} ${sx(i).toFixed(1)} ${sy(s.demand_index).toFixed(1)}`).join(' ');
+                  const cPath = cascadeRes.series.map((s, i) => `${i === 0 ? 'M' : 'L'} ${sx(i).toFixed(1)} ${sy(s.clean_capacity_index).toFixed(1)}`).join(' ');
+                  return (
+                    <svg viewBox={`0 0 ${cw} ${ch}`} className="w-full h-auto bg-white">
+                      <path d={dPath} fill="none" stroke="#b91c1c" strokeWidth={2.2} strokeDasharray="5 3" />
+                      <path d={cPath} fill="none" stroke="#0f766e" strokeWidth={2.4} />
+                      {cascadeRes.series.filter((_, i) => i % 3 === 0).map((s, idx) => (
+                        <text key={s.year} x={sx(idx * 3)} y={ch - 8} textAnchor="middle" className="fill-slate-500 text-[10px] font-mono">
+                          {s.year}
+                        </text>
+                      ))}
+                    </svg>
+                  );
+                })()}
+                <div className="flex gap-4 text-[11px] font-mono text-[#475569] mt-2">
+                  <span className="text-[#b91c1c]">--- Demand Index</span>
+                  <span className="text-[#0f766e]">— Lagged Clean Capacity</span>
+                  <span>Peak Spillover: {cascadeRes.peak_spillover_pct}% ({cascadeRes.peak_spillover_year})</span>
+                </div>
+              </section>
+
+              {/* CBAM Tariff Sweep */}
+              <section className="bg-white text-[#0f172a] border border-[#d6d3cb] rounded p-5">
+                <h3 className="font-serif text-base font-bold">
+                  CBAM Tariff vs. Global Carbon Leakage Equilibrium Corridor
+                </h3>
+                <div className="mt-3 overflow-x-auto">
+                  <table className="w-full text-xs font-mono tabular-nums border-collapse">
+                    <thead>
+                      <tr className="border-b border-[#e2e8f0] text-[#64748b] text-left">
+                        <th className="py-1.5">CBAM Tariff</th>
+                        <th className="py-1.5">Net Global Leakage</th>
+                        <th className="py-1.5">Domestic Clean Share</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {cbamRes.tariff_sweep.map((row) => (
+                        <tr key={row.tariff_usd_t} className="border-b border-[#f1f5f9]">
+                          <td className="py-1">${row.tariff_usd_t}/t</td>
+                          <td className={`py-1 font-semibold ${row.net_leakage_pct <= 2 ? 'text-emerald-700' : 'text-[#b91c1c]'}`}>
+                            {row.net_leakage_pct.toFixed(1)}%
+                          </td>
+                          <td className="py-1">{row.domestic_clean_share_pct.toFixed(1)}%</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+          </div>
         </div>
       )}
     </div>

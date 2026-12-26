@@ -6,6 +6,9 @@ from chronolca import (
     carrying_capacity_multiplier,
     estimate_panel_iv_2sls,
     run_dynamic_consequential_mc,
+    solve_bottleneck_cascade,
+    solve_cbam_policy_game,
+    solve_ecological_hysteresis,
 )
 
 
@@ -45,6 +48,18 @@ class TestChronoLcaInvariants(unittest.TestCase):
         self.assertGreater(res["first_stage_f"], 16.38)
         self.assertAlmostEqual(res["eta_supply"], 0.67, delta=0.12)
         self.assertAlmostEqual(res["rho_rebound"], 0.24, delta=0.12)
+
+    def test_novel_models_invariants(self):
+        casc = solve_bottleneck_cascade(84.6, 65.4, demand_growth_pct=16.0, max_ramp_rate_pct=11.0, lead_time_years=4)
+        self.assertGreater(casc["peak_spillover_pct"], 0.0)
+        self.assertGreater(casc["cumulative_transition_penalty"], 0.0)
+
+        hyst = solve_ecological_hysteresis()
+        self.assertAlmostEqual(hyst["hysteresis_recovery_gap"], 0.28, places=2)
+        self.assertGreaterEqual(hyst["irreversible_collapse_prob_pct"], 0.0)
+
+        cbam = solve_cbam_policy_game()
+        self.assertLessEqual(cbam["minimum_anti_leakage_tariff_usd_t"], 180.0)
 
 
 if __name__ == "__main__":
