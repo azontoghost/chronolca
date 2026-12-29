@@ -15,6 +15,7 @@ const CITATIONS: Record<CitationFormat, { label: string; text: string }> = {
   author       = {Sarkodie, Samuel Asumadu},
   title        = {{ChronoLCA: Causal, Inverse-Design, Exergetic and Spatio-Temporal Dynamic Life Cycle Assessment}},
   year         = {2026},
+  doi          = {10.5281/zenodo.25772483},
   organization = {El99Link Research and Technologies LTD},
   address      = {Kumasi, Ghana},
   note         = {ORCID: 0000-0001-5035-5983. Dual-licensed under AGPL-3.0-or-later and El99Link Commercial Enterprise License}
@@ -22,7 +23,7 @@ const CITATIONS: Record<CitationFormat, { label: string; text: string }> = {
   },
   nature: {
     label: 'Nature Style',
-    text: `Sarkodie, S. A. ChronoLCA: Causal, inverse-design and physically bounded life cycle assessment for sustainability transitions. El99Link Research and Technologies LTD, Kumasi, Ghana (2026). ORCID: https://orcid.org/0000-0001-5035-5983.`,
+    text: `Sarkodie, S. A. ChronoLCA: Causal, inverse-design and physically bounded life cycle assessment for sustainability transitions. El99Link Research and Technologies LTD, Kumasi, Ghana (2026). DOI: https://doi.org/10.5281/zenodo.25772483 · ORCID: https://orcid.org/0000-0001-5035-5983.`,
   },
   apa: {
     label: 'APA 7th',

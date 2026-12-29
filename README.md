@@ -1,4 +1,6 @@
-# ChronoLCA — Causal, Inverse-Design & Spatio-Temporal Dynamic LCA
+# ChronoLCA
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25772483.svg)](https://doi.org/10.5281/zenodo.25772483) — Causal, Inverse-Design & Spatio-Temporal Dynamic LCA
 
 **ChronoLCA** is a reproducible Life Cycle Assessment (LCA) research workbench and polyglot modeling pipeline (TypeScript/WebAssembly-ready browser engine + Python, Stata, and R) that unifies econometrically identified consequential elasticities, prospective Integrated Assessment Model (IAM) background coupling, dynamic climate impulse-response convolution, non-linear local ecological thresholds, and five frontier sustainability paradigms.
 

@@ -11,6 +11,7 @@ authors:
 repository-code: "https://github.com/azontoghost/chronolca"
 url: "https://azontoghost.github.io/chronolca/"
 license: AGPL-3.0-or-later
+doi: "10.5281/zenodo.25772483"
 version: "1.0.0"
 date-released: "2026-12-26"
 keywords:
