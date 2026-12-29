@@ -2,7 +2,7 @@
 
 Copyright (c) 2026 El99Link Research and Technologies LTD, Kumasi, Ghana  
 Principal Investigator: Dr. Samuel Asumadu Sarkodie (ORCID: `0000-0001-5035-5983`)  
-Contact: `asumadusarkodiesamuel@yahoo.com`
+Contact: `info@el99link.com`
 
 ## When You Need a Commercial License
 
@@ -14,4 +14,4 @@ The ChronoLCA core web workbench and modeling engine are available under `AGPL-3
 
 ## Licensing Inquiries
 
-Please contact **El99Link Research and Technologies LTD, Kumasi, Ghana** at `asumadusarkodiesamuel@yahoo.com` with your organization name, deployment scope, and seat/cluster requirements.
+Please contact **El99Link Research and Technologies LTD, Kumasi, Ghana** at `info@el99link.com` with your organization name, deployment scope, and seat/cluster requirements.

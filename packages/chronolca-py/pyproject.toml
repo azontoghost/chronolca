@@ -10,7 +10,7 @@ readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.10"
 authors = [
-  { name = "Samuel Asumadu Sarkodie", email = "asumadusarkodiesamuel@yahoo.com" }
+  { name = "Samuel Asumadu Sarkodie", email = "samuel.sarkodie@el99link.com" }
 ]
 keywords = ["lca", "consequential-lca", "dynamic-lca", "econometrics", "sustainability"]
 classifiers = [

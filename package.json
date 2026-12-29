@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "Causal, inverse-design, exergetic, and spatio-temporal dynamic Life Cycle Assessment (CC-STD-LCA) research workbench and polyglot pipeline.",
   "license": "SEE LICENSE IN LICENSE",
-  "author": "Samuel Asumadu Sarkodie <asumadusarkodiesamuel@yahoo.com> (El99Link Research and Technologies LTD, Kumasi, Ghana)",
+  "author": "Samuel Asumadu Sarkodie <samuel.sarkodie@el99link.com> (El99Link Research and Technologies LTD, Kumasi, Ghana)",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",

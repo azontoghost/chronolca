@@ -76,7 +76,7 @@ Principal Investigator: **Dr. Samuel Asumadu Sarkodie** ([ORCID: 0000-0001-5035-
 - **Statistical & Econometric Packages (`packages/chronolca-py/`):** `Apache-2.0`.
 - **Harmonized Benchmark Datasets:** `CC BY-NC 4.0`.
 
-For commercial or enterprise licensing inquiries, contact `asumadusarkodiesamuel@yahoo.com`.
+For commercial or enterprise licensing inquiries, contact `info@el99link.com`.
 
 ---
 
