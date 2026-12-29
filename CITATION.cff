@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+title: "ChronoLCA: Causal, Inverse-Design, Exergetic and Spatio-Temporal Dynamic Life Cycle Assessment"
+message: "If you use this software, please cite it using the metadata from this file."
+type: software
+authors:
+  - given-names: Samuel Asumadu
+    family-names: Sarkodie
+    email: samuel.sarkodie@el99link.com
+    affiliation: "El99Link Research and Technologies LTD, Kumasi, Ghana"
+    orcid: "https://orcid.org/0000-0001-5035-5983"
+repository-code: "https://github.com/azontoghost/chronolca"
+url: "https://azontoghost.github.io/chronolca/"
+license: AGPL-3.0-or-later
+version: "1.0.0"
+date-released: "2026-12-26"
+keywords:
+  - life-cycle-assessment
+  - consequential-lca
+  - dynamic-lca
+  - econometrics
+  - energy-transitions
+  - exergy
